@@ -1,0 +1,15 @@
+@PujcovnaVideoherApi_HostAddress = https://localhost:7085
+
+GET {{PujcovnaVideoherApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
+
+GET {{PujcovnaVideoherApi_HostAddress}}/api/authors
+
+###
+
+@id=2
+GET {{PujcovnaVideoherApi_HostAddress}}/api/authors/{{id}}
+
+###
