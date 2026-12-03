@@ -1,4 +1,4 @@
-﻿using PujcovnaVideoherApi.Entities;
+using PujcovnaVideoherApi.Entities;
 
 namespace PujcovnaVideoherApi.Repositories
 {
@@ -20,6 +20,54 @@ namespace PujcovnaVideoherApi.Repositories
         {
             Game? game = _games.FirstOrDefault(g => g.Id == id);
             return Task.FromResult(game);
+        }
+
+        public Task<Game> AddAsync(Game game)
+        {
+            int maxId = 0;
+
+            foreach (Game g in _games)
+            {
+                if (g.Id > maxId)
+                {
+                    maxId = g.Id;
+                }
+            }
+
+            game.Id = maxId + 1;
+            _games.Add(game);
+
+            return Task.FromResult(game);
+        }
+
+        public Task<bool> DeleteAsync(int id)
+        {
+            Game? found = _games.FirstOrDefault(g => g.Id == id);
+
+            if (found is null)
+            {
+                return Task.FromResult(false);
+            }
+
+            _games.Remove(found);
+            return Task.FromResult(true);
+        }
+
+        public Task<Game?> UpdateAsync(int id, Game game)
+        {
+            Game? existing = _games.FirstOrDefault(g => g.Id == id);
+
+            if (existing is null)
+            {
+                return Task.FromResult<Game?>(null);
+            }
+
+            existing.Title = game.Title;
+            existing.MinAge = game.MinAge;
+            existing.TotalCopies = game.TotalCopies;
+            existing.CategoryId = game.CategoryId;
+
+            return Task.FromResult<Game?>(existing);
         }
 
         public InMemoryGameRepository()

@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
+using PujcovnaVideoherApi.Dtos;
 using PujcovnaVideoherApi.Entities;
 using PujcovnaVideoherApi.Services;
 
@@ -33,6 +34,57 @@ namespace PujcovnaVideoherApi.Controllers
             }
 
             return NotFound();
+        }
+
+        [HttpPost]
+        public async Task<ActionResult<Game>> Create(CreateGameDto dto)
+        {
+            try
+            {
+                Game created = await _service.CreateAsync(dto);
+
+                return CreatedAtAction(
+                    nameof(GetById),
+                    new { id = created.Id },
+                    created);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [HttpPut("{id}")]
+        public async Task<ActionResult<Game>> Update(int id, UpdateGameDto dto)
+        {
+            try
+            {
+                Game? updated = await _service.UpdateAsync(id, dto);
+
+                if (updated is null)
+                {
+                    return NotFound();
+                }
+
+                return Ok(updated);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> Delete(int id)
+        {
+            bool deleted = await _service.DeleteAsync(id);
+
+            if (!deleted)
+            {
+                return NotFound();
+            }
+
+            return NoContent();
         }
     }
 }

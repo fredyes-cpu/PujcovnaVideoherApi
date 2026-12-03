@@ -1,4 +1,4 @@
-﻿namespace PujcovnaVideoherApi.Entities
+namespace PujcovnaVideoherApi.Entities
 {
     public class Game
     {

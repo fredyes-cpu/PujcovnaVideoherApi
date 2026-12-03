@@ -1,0 +1,440 @@
+<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Půjčovna Videoher API</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: jedna čitelná sloupcová dokumentace s lepkavým obsahem nahoře */
+:root{--bg:#f6f7f9;--card:#fff;--fg:#1d2630;--muted:#5b6875;--line:#dde2e8;--accent:#1f4d6b;--code:#eef1f4;
+--get:#1f7a4d;--post:#9a5b00;--put:#2f5fa8;--delete:#b0342b;--ok:#1f7a4d;--warn:#9a5b00;--bad:#b0342b;
+--d-line:#3a4a5c;--d-head:#1f4d6b;--d-headtext:#fff;--d-fill:#fff;--d-alt:#f1f4f7;--d-text:#1d2630;--d-muted:#5b6875;--d-key:#b7791f;
+--sans:"Segoe UI",system-ui,Arial,sans-serif;--mono:Consolas,"Cascadia Code",monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13171c;--card:#1b2027;--fg:#e4e8ed;--muted:#9aa6b2;--line:#2c333c;--accent:#8cc2e6;--code:#232a32;
+--get:#5fcf96;--post:#f0b257;--put:#86aef0;--delete:#f08a80;--ok:#5fcf96;--warn:#f0b257;--bad:#f08a80;
+--d-line:#9aa6b2;--d-head:#2b5f82;--d-headtext:#fff;--d-fill:#1b2027;--d-alt:#222931;--d-text:#e4e8ed;--d-muted:#9aa6b2;--d-key:#f0b257;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#13171c;--card:#1b2027;--fg:#e4e8ed;--muted:#9aa6b2;--line:#2c333c;--accent:#8cc2e6;--code:#232a32;
+--get:#5fcf96;--post:#f0b257;--put:#86aef0;--delete:#f08a80;--ok:#5fcf96;--warn:#f0b257;--bad:#f08a80;
+--d-line:#9aa6b2;--d-head:#2b5f82;--d-headtext:#fff;--d-fill:#1b2027;--d-alt:#222931;--d-text:#e4e8ed;--d-muted:#9aa6b2;--d-key:#f0b257;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 var(--sans)}
+.wrap{max-width:980px;margin:0 auto;padding-block:28px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header h1{margin:0;font-size:2rem;color:var(--accent);text-wrap:balance}
+.meta{color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 18px;margin:6px 0 0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin:18px 0 8px;padding:8px 0;display:flex;flex-wrap:wrap;gap:6px 16px}
+nav a{color:var(--accent);text-decoration:none;font-weight:600;font-size:.95rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:16px 0}
+h2{margin:0 0 10px;font-size:1.35rem;color:var(--accent)}
+h3{margin:18px 0 8px;font-size:1.05rem}
+h4{margin:14px 0 6px;font-size:.92rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+blockquote{margin:0;padding:10px 14px;border-left:4px solid var(--accent);background:var(--code);border-radius:0 8px 8px 0;font-style:italic}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+.tbl{overflow-x:auto}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.85rem;color:var(--muted)}
+code,pre{font-family:var(--mono);font-size:.88rem}
+code{background:var(--code);padding:1px 5px;border-radius:4px}
+pre{background:var(--code);padding:10px 12px;border-radius:8px;overflow-x:auto;margin:6px 0 10px}
+.diagram{display:flex;justify-content:center;padding:8px 0}
+.ep{border:1px solid var(--line);border-radius:8px;margin:8px 0;background:var(--card)}
+.ep summary{list-style:none;cursor:pointer;padding:10px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ep summary::-webkit-details-marker{display:none}
+.ep summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ep[open] summary{border-bottom:1px solid var(--line)}
+.m{font:700 .78rem var(--mono);color:#fff;border-radius:5px;padding:3px 0;width:64px;text-align:center;flex:none}
+.m-GET{background:var(--get)}.m-POST{background:var(--post)}.m-PUT{background:var(--put)}.m-DELETE{background:var(--delete)}
+:root[data-theme="dark"] .m{color:#13171c}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .m{color:#13171c}}
+.path{background:none;padding:0;font-weight:600;font-size:.95rem}
+.sum{color:var(--muted);flex:1;min-width:160px}
+.tags{display:flex;gap:4px}
+.tag{font-size:.75rem;border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:var(--accent);text-decoration:none}
+.ep-body{padding:4px 14px 12px;min-width:0}
+.res{display:flex;gap:10px;align-items:baseline;margin:6px 0}
+.code{font:700 .82rem var(--mono);padding:1px 7px;border-radius:5px;border:1.5px solid currentColor;flex:none}
+.c2{color:var(--ok)}.c4{color:var(--bad)}
+.hint{color:var(--muted);font-size:.9rem;margin:6px 0}
+.toolbar{display:flex;gap:8px;margin:6px 0 4px}
+button{font:inherit;font-size:.9rem;padding:5px 12px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+button:focus-visible{outline:2px solid var(--accent)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.92rem}
+.note{color:var(--muted);font-size:.92rem}
+:target{scroll-margin-top:60px}
+tr:target td{background:var(--code)}
+</style></head><body>
+
+<div class="wrap">
+<header>
+  <h1>Půjčovna Videoher API</h1>
+  <div class="meta"><span>Dokumentace REST API · verze 0.2</span><span>Základní adresa: <code>https://localhost:7000</code></span><span>Formát dat: JSON</span></div>
+</header>
+<nav aria-label="Obsah"><a href="#zakazka">Zakázka</a><a href="#pozadavky">Požadavky</a><a href="#model">Doménový model</a><a href="#endpointy">Endpointy</a><a href="#programovani">Jak z toho budeme programovat</a></nav>
+
+<section id="zakazka">
+  <h2>Zakázka</h2>
+  <blockquote>„Jsme herní kavárna Kostka a své videohry půjčujeme i domů. Hry mají název, kategorii, minimální věk a počet kusů, které vlastníme. Členové (jméno, e-mail) si hry půjčují na určitou dobu. Chceme vědět, co je zrovna půjčené, kdo má hru po termínu a které hry jsou nejoblíbenější.“</blockquote>
+  <p><strong>Zákazník:</strong> Herní kavárna Kostka</p>
+  <p><strong>Role:</strong> Obsluha / Správce – aplikaci používá k evidenci výpůjček a herního fondu.</p>
+</section>
+
+<section id="pozadavky">
+  <h2>Požadavky</h2>
+  <h3>Use case diagram</h3>
+  <p class="note">Kdo se systémem pracuje a co v něm dělá – pohled „z ptačí perspektivy“.</p>
+  <div class="diagram"><svg viewBox="0 0 640 320" role="img" aria-label="Use case diagram Půjčovny videoher" style="max-width:100%;height:auto;font-family:inherit" xmlns="http://www.w3.org/2000/svg"><rect x="200" y="10" width="420" height="300" rx="10" fill="none" stroke="var(--d-line, #3a4a5c)" stroke-dasharray="6 5" stroke-width="1.4"/><text x="410" y="34" text-anchor="middle" font-size="15" font-weight="700" fill="var(--d-text, #1d2630)">Půjčovna Videoher API</text><g stroke="var(--d-line, #3a4a5c)" stroke-width="2" fill="none"><circle cx="80" cy="120" r="16" fill="var(--d-fill, #ffffff)"/><path d="M80 136 v56 M50 158 h60 M80 192 l-24 36 M80 192 l24 36"/></g><text x="80" y="252" text-anchor="middle" font-size="15" font-weight="700" fill="var(--d-text, #1d2630)">Obsluha</text><line x1="112" y1="170" x2="300" y2="70" stroke="var(--d-line, #3a4a5c)" stroke-width="1.4"/><ellipse cx="410" cy="70" rx="150" ry="24" fill="var(--d-fill, #ffffff)" stroke="var(--d-head, #1f4d6b)" stroke-width="1.8"/><text x="410" y="75" text-anchor="middle" font-size="14.5" fill="var(--d-text, #1d2630)">Spravovat hry a kategorie</text><line x1="112" y1="170" x2="300" y2="134" stroke="var(--d-line, #3a4a5c)" stroke-width="1.4"/><ellipse cx="410" cy="134" rx="150" ry="24" fill="var(--d-fill, #ffffff)" stroke="var(--d-head, #1f4d6b)" stroke-width="1.8"/><text x="410" y="139" text-anchor="middle" font-size="14.5" fill="var(--d-text, #1d2630)">Evidovat členy</text><line x1="112" y1="170" x2="300" y2="198" stroke="var(--d-line, #3a4a5c)" stroke-width="1.4"/><ellipse cx="410" cy="198" rx="150" ry="24" fill="var(--d-fill, #ffffff)" stroke="var(--d-head, #1f4d6b)" stroke-width="1.8"/><text x="410" y="203" text-anchor="middle" font-size="14.5" fill="var(--d-text, #1d2630)">Provádět výpůjčky a vrácení</text><line x1="112" y1="170" x2="300" y2="262" stroke="var(--d-line, #3a4a5c)" stroke-width="1.4"/><ellipse cx="410" cy="262" rx="150" ry="24" fill="var(--d-fill, #ffffff)" stroke="var(--d-head, #1f4d6b)" stroke-width="1.8"/><text x="410" y="267" text-anchor="middle" font-size="14.5" fill="var(--d-text, #1d2630)">Sledovat zpoždění a pokuty</text></svg></div>
+  <h3>User stories</h3>
+  <div class="tbl"><table><tr><th>ID</th><th>User story</th></tr>
+  <tr id="US1"><td><strong>US1</strong></td><td>Jako obsluha chci vyhledávat dostupné hry podle kategorie, abych zákazníkovi mohl nabídnout to, co si může hned půjčit.</td></tr><tr id="US2"><td><strong>US2</strong></td><td>Jako obsluha chci spravovat členy (zobrazovat, přidávat, upravovat), abych měl evidenci o tom, komu hry půjčujeme.</td></tr><tr id="US3"><td><strong>US3</strong></td><td>Jako obsluha chci vytvořit novou výpůjčku hry pro člena, pokud má splněné podmínky.</td></tr><tr id="US4"><td><strong>US4</strong></td><td>Jako obsluha chci vidět seznam výpůjček po termínu, abych věděl, komu zavolat nebo poslat e-mail.</td></tr><tr id="US5"><td><strong>US5</strong></td><td>Jako obsluha chci při vrácení hry po termínu automaticky spočítat pokutu (10 Kč / den).</td></tr></table></div>
+</section>
+
+<section id="model">
+  <h2>Doménový model</h2>
+  <h3>ER diagram</h3>
+  <div class="diagram"><svg viewBox="0 0 760 320" role="img" aria-label="ER diagram Půjčovny Videoher" style="max-width:100%;height:auto;font-family:inherit" xmlns="http://www.w3.org/2000/svg">
+  <!-- Category -->
+  <rect x="10" y="10" width="180" height="90" rx="6" fill="var(--d-fill, #ffffff)" stroke="var(--d-line, #3a4a5c)" stroke-width="1.5"/><path d="M10 16 a6 6 0 0 1 6 -6 h168 a6 6 0 0 1 6 6 v22 h-180 z" fill="var(--d-head, #1f4d6b)"/><text x="100" y="28" text-anchor="middle" font-weight="700" font-size="14" fill="var(--d-headtext, #ffffff)">Category (kategorie)</text><text x="20" y="52" font-size="12" font-weight="700" fill="var(--d-key, #b7791f)">PK</text><text x="45" y="52" font-size="13" fill="var(--d-text, #1d2630)">Id</text><text x="180" y="52" font-size="12" text-anchor="end" fill="var(--d-muted, #5b6875)" font-family="Consolas">int</text><rect x="11" y="60" width="178" height="24" fill="var(--d-alt, #f1f4f7)"/><text x="45" y="76" font-size="13" fill="var(--d-text, #1d2630)">Name</text><text x="180" y="76" font-size="12" text-anchor="end" fill="var(--d-muted, #5b6875)" font-family="Consolas">string</text>
+
+  <!-- Game -->
+  <rect x="250" y="10" width="220" height="150" rx="6" fill="var(--d-fill, #ffffff)" stroke="var(--d-line, #3a4a5c)" stroke-width="1.5"/><path d="M250 16 a6 6 0 0 1 6 -6 h208 a6 6 0 0 1 6 6 v22 h-220 z" fill="var(--d-head, #1f4d6b)"/><text x="360" y="28" text-anchor="middle" font-weight="700" font-size="14" fill="var(--d-headtext, #ffffff)">Game (hra)</text><text x="260" y="52" font-size="12" font-weight="700" fill="var(--d-key, #b7791f)">PK</text><text x="285" y="52" font-size="13" fill="var(--d-text, #1d2630)">Id</text><text x="460" y="52" font-size="12" text-anchor="end" fill="var(--d-muted, #5b6875)" font-family="Consolas">int</text><rect x="251" y="60" width="218" height="24" fill="var(--d-alt, #f1f4f7)"/><text x="285" y="76" font-size="13" fill="var(--d-text, #1d2630)">Title</text><text x="460" y="76" font-size="12" text-anchor="end" fill="var(--d-muted, #5b6875)" font-family="Consolas">string</text><text x="285" y="98" font-size="13" fill="var(--d-text, #1d2630)">MinAge</text><text x="460" y="98" font-size="12" text-anchor="end" fill="var(--d-muted, #5b6875)" font-family="Consolas">int</text><rect x="251" y="104" width="218" height="24" fill="var(--d-alt, #f1f4f7)"/><text x="285" y="120" font-size="13" fill="var(--d-text, #1d2630)">TotalCopies</text><text x="460" y="120" font-size="12" text-anchor="end" fill="var(--d-muted, #5b6875)" font-family="Consolas">int</text><text x="260" y="144" font-size="12" font-weight="700" fill="var(--d-key, #b7791f)">FK</text><text x="285" y="144" font-size="13" fill="var(--d-text, #1d2630)">CategoryId</text><text x="460" y="144" font-size="12" text-anchor="end" fill="var(--d-muted, #5b6875)" font-family="Consolas">int</text>
+
+  <!-- Member -->
+  <rect x="540" y="180" width="210" height="110" rx="6" fill="var(--d-fill, #ffffff)" stroke="var(--d-line, #3a4a5c)" stroke-width="1.5"/><path d="M540 186 a6 6 0 0 1 6 -6 h198 a6 6 0 0 1 6 6 v22 h-210 z" fill="var(--d-head, #1f4d6b)"/><text x="645" y="198" text-anchor="middle" font-weight="700" font-size="14" fill="var(--d-headtext, #ffffff)">Member (člen)</text><text x="550" y="222" font-size="12" font-weight="700" fill="var(--d-key, #b7791f)">PK</text><text x="575" y="222" font-size="13" fill="var(--d-text, #1d2630)">Id</text><text x="740" y="222" font-size="12" text-anchor="end" fill="var(--d-muted, #5b6875)" font-family="Consolas">int</text><rect x="541" y="230" width="208" height="24" fill="var(--d-alt, #f1f4f7)"/><text x="575" y="246" font-size="13" fill="var(--d-text, #1d2630)">Name</text><text x="740" y="246" font-size="12" text-anchor="end" fill="var(--d-muted, #5b6875)" font-family="Consolas">string</text><text x="575" y="270" font-size="13" fill="var(--d-text, #1d2630)">Email</text><text x="740" y="270" font-size="12" text-anchor="end" fill="var(--d-muted, #5b6875)" font-family="Consolas">string</text>
+
+  <!-- Loan -->
+  <rect x="10" y="130" width="230" height="180" rx="6" fill="var(--d-fill, #ffffff)" stroke="var(--d-line, #3a4a5c)" stroke-width="1.5"/><path d="M10 136 a6 6 0 0 1 6 -6 h218 a6 6 0 0 1 6 6 v22 h-230 z" fill="var(--d-head, #1f4d6b)"/><text x="125" y="148" text-anchor="middle" font-weight="700" font-size="14" fill="var(--d-headtext, #ffffff)">Loan (výpůjčka)</text><text x="20" y="172" font-size="12" font-weight="700" fill="var(--d-key, #b7791f)">PK</text><text x="45" y="172" font-size="13" fill="var(--d-text, #1d2630)">Id</text><text x="230" y="172" font-size="12" text-anchor="end" fill="var(--d-muted, #5b6875)" font-family="Consolas">int</text><rect x="11" y="180" width="228" height="24" fill="var(--d-alt, #f1f4f7)"/><text x="20" y="196" font-size="12" font-weight="700" fill="var(--d-key, #b7791f)">FK</text><text x="45" y="196" font-size="13" fill="var(--d-text, #1d2630)">GameId</text><text x="230" y="196" font-size="12" text-anchor="end" fill="var(--d-muted, #5b6875)" font-family="Consolas">int</text><text x="20" y="220" font-size="12" font-weight="700" fill="var(--d-key, #b7791f)">FK</text><text x="45" y="220" font-size="13" fill="var(--d-text, #1d2630)">MemberId</text><text x="230" y="220" font-size="12" text-anchor="end" fill="var(--d-muted, #5b6875)" font-family="Consolas">int</text><rect x="11" y="228" width="228" height="24" fill="var(--d-alt, #f1f4f7)"/><text x="45" y="244" font-size="13" fill="var(--d-text, #1d2630)">LoanDate</text><text x="230" y="244" font-size="12" text-anchor="end" fill="var(--d-muted, #5b6875)" font-family="Consolas">DateTime</text><text x="45" y="268" font-size="13" fill="var(--d-text, #1d2630)">DueDate</text><text x="230" y="268" font-size="12" text-anchor="end" fill="var(--d-muted, #5b6875)" font-family="Consolas">DateTime</text><rect x="11" y="276" width="228" height="24" fill="var(--d-alt, #f1f4f7)"/><text x="45" y="292" font-size="13" fill="var(--d-text, #1d2630)">ReturnDate</text><text x="230" y="292" font-size="12" text-anchor="end" fill="var(--d-muted, #5b6875)" font-family="Consolas">DateTime?</text>
+
+  <!-- Lines -->
+  <path d="M190 45 H250" fill="none" stroke="var(--d-line, #3a4a5c)" stroke-width="1.5"/>
+  <path d="M360 160 V192 H240" fill="none" stroke="var(--d-line, #3a4a5c)" stroke-width="1.5"/>
+  <path d="M540 235 H240" fill="none" stroke="var(--d-line, #3a4a5c)" stroke-width="1.5"/>
+  </svg></div>
+  <p class="note">Vazby: <code>Category 1:N Game</code>, <code>Game 1:N Loan</code>, <code>Member 1:N Loan</code> (mezi Member a Game vzniká vztah M:N prostřednictvím Loan).</p>
+  
+  <h3>Category <span class="note">(kategorie)</span></h3>
+  <div class="tbl"><table><tr><th>Vlastnost</th><th>Typ</th><th>Povinná</th><th>Omezení</th></tr><tr><td><code>id</code></td><td><code>int</code></td><td>ano</td><td>přiděluje aplikace</td></tr><tr><td><code>name</code></td><td><code>string</code></td><td>ano</td><td>unikátní název kategorie (max 50 znaků)</td></tr></table></div>
+
+  <h3>Game <span class="note">(hra)</span></h3>
+  <div class="tbl"><table><tr><th>Vlastnost</th><th>Typ</th><th>Povinná</th><th>Omezení</th></tr><tr><td><code>id</code></td><td><code>int</code></td><td>ano</td><td>přiděluje aplikace</td></tr><tr><td><code>title</code></td><td><code>string</code></td><td>ano</td><td>max 100 znaků</td></tr><tr><td><code>minAge</code></td><td><code>int</code></td><td>ano</td><td>minimální věk hráčů</td></tr><tr><td><code>totalCopies</code></td><td><code>int</code></td><td>ano</td><td>počet vlastněných kusů (&gt;= 1)</td></tr><tr><td><code>categoryId</code></td><td><code>int</code></td><td>ano</td><td>cizí klíč na Category</td></tr></table></div>
+
+  <h3>Member <span class="note">(člen)</span></h3>
+  <div class="tbl"><table><tr><th>Vlastnost</th><th>Typ</th><th>Povinná</th><th>Omezení</th></tr><tr><td><code>id</code></td><td><code>int</code></td><td>ano</td><td>přiděluje aplikace</td></tr><tr><td><code>name</code></td><td><code>string</code></td><td>ano</td><td>jméno a příjmení člena</td></tr><tr><td><code>email</code></td><td><code>string</code></td><td>ano</td><td>unikátní platný e-mail</td></tr></table></div>
+
+  <h3>Loan <span class="note">(výpůjčka)</span></h3>
+  <div class="tbl"><table><tr><th>Vlastnost</th><th>Typ</th><th>Povinná</th><th>Omezení</th></tr><tr><td><code>id</code></td><td><code>int</code></td><td>ano</td><td>přiděluje aplikace</td></tr><tr><td><code>gameId</code></td><td><code>int</code></td><td>ano</td><td>cizí klíč na Game</td></tr><tr><td><code>memberId</code></td><td><code>int</code></td><td>ano</td><td>cizí klíč na Member</td></tr><tr><td><code>loanDate</code></td><td><code>DateTime</code></td><td>ano</td><td>datum zapůjčení</td></tr><tr><td><code>dueDate</code></td><td><code>DateTime</code></td><td>ano</td><td>nejzazší termín vrácení (<code>loanDate</code> + 14 dní)</td></tr><tr><td><code>returnDate</code></td><td><code>DateTime?</code></td><td>ne</td><td>datum skutečného vrácení (null = vypůjčeno)</td></tr></table></div>
+
+  <h3>Business pravidla, která bude potřeba hlídat</h3>
+  <div class="tbl"><table><tr><th>ID</th><th>Pravidlo</th><th>Při porušení</th></tr>
+  <tr id="P1"><td><strong>P1</strong></td><td>Člen může mít půjčené nejvýše 3 hry najednou.</td><td><span class="code c4">400</span></td></tr>
+  <tr id="P2"><td><strong>P2</strong></td><td>Hru nelze půjčit, pokud jsou všechny její kusy půjčené.</td><td><span class="code c4">409</span></td></tr>
+  <tr id="P3"><td><strong>P3</strong></td><td>Výpůjčka může trvat nejvýše 14 dní.</td><td><span class="code c4">400</span></td></tr>
+  <tr id="P4"><td><strong>P4</strong></td><td>Člen, který má hru po termínu, si nemůže půjčit další.</td><td><span class="code c4">400</span></td></tr>
+  <tr id="P5"><td><strong>P5</strong></td><td>Při vrácení po termínu aplikace spočítá pokutu 10 Kč za každý den zpoždění.</td><td>Vrací rozpis pokuty</td></tr>
+  </table></div>
+</section>
+
+<section id="endpointy">
+  <h2>Endpointy</h2>
+  <div class="legend"><span><span class="code c2">2xx</span> úspěch</span><span><span class="code c4">400</span> neplatná data / porušení logiky</span><span><span class="code c4">404</span> záznam neexistuje</span><span><span class="code c4">409</span> konflikt (stav / kapacita)</span></div>
+  <div class="toolbar"><button type="button" id="openAll">Rozbalit vše</button><button type="button" id="closeAll">Sbalit vše</button></div>
+
+  <h3>Kategorie <code>/api/categories</code></h3>
+<details class="ep" id="get-Categories0">
+  <summary><span class="m m-GET">GET</span><code class="path">/api/categories</code><span class="sum">Seznam všech kategorií her</span><span class="tags"><a class="tag" href="#US1">US1</a></span></summary>
+  <div class="ep-body">
+    <h4>Odpovědi</h4>
+    <div class="res"><span class="code c2">200</span><span>Seznam kategorií</span></div><pre>[
+  {
+    "id": 1,
+    "name": "Strategie"
+  },
+  {
+    "id": 2,
+    "name": "RPG"
+  }
+]</pre>
+  </div>
+</details>
+
+<details class="ep" id="get-Categories1">
+  <summary><span class="m m-GET">GET</span><code class="path">/api/categories/{id}</code><span class="sum">Detail kategorie podle ID</span></summary>
+  <div class="ep-body">
+    <h4>Odpovědi</h4>
+    <div class="res"><span class="code c2">200</span><span>Detail kategorie</span></div><pre>{
+  "id": 2,
+  "name": "RPG"
+}</pre>
+    <div class="res"><span class="code c4">404</span><span>Kategorie s daným ID neexistuje</span></div>
+  </div>
+</details>
+
+<details class="ep" id="post-Categories2">
+  <summary><span class="m m-POST">POST</span><code class="path">/api/categories</code><span class="sum">Přidat novou kategorii</span></summary>
+  <div class="ep-body">
+    <h4>Tělo požadavku (JSON)</h4><pre>{
+  "name": "Rodinné"
+}</pre>
+    <h4>Odpovědi</h4>
+    <div class="res"><span class="code c2">201</span><span>Kategorie vytvořena</span></div><pre>{
+  "id": 3,
+  "name": "Rodinné"
+}</pre>
+    <div class="res"><span class="code c4">400</span><span>Neplatný nebo prázdný název kategorie (příp. překročení 50 znaků / duplicita)</span></div>
+  </div>
+</details>
+
+<details class="ep" id="put-Categories3">
+  <summary><span class="m m-PUT">PUT</span><code class="path">/api/categories/{id}</code><span class="sum">Upravit kategorii</span></summary>
+  <div class="ep-body">
+    <h4>Tělo požadavku (JSON)</h4><pre>{
+  "name": "Akční RPG"
+}</pre>
+    <h4>Odpovědi</h4>
+    <div class="res"><span class="code c2">200</span><span>Kategorie upravena</span></div><pre>{
+  "id": 2,
+  "name": "Akční RPG"
+}</pre>
+    <div class="res"><span class="code c4">400</span><span>Neplatný název kategorie (validační chyba)</span></div>
+    <div class="res"><span class="code c4">404</span><span>Kategorie s daným ID neexistuje</span></div>
+  </div>
+</details>
+
+<details class="ep" id="delete-Categories4">
+  <summary><span class="m m-DELETE">DELETE</span><code class="path">/api/categories/{id}</code><span class="sum">Smazat kategorii</span></summary>
+  <div class="ep-body">
+    <h4>Odpovědi</h4>
+    <div class="res"><span class="code c2">204</span><span>Kategorie smazána (bez obsahu)</span></div>
+    <div class="res"><span class="code c4">400</span><span>Kategorii nelze smazat, protože jsou k ní přiřazeny hry</span></div>
+    <div class="res"><span class="code c4">404</span><span>Kategorie s daným ID neexistuje</span></div>
+  </div>
+</details>
+
+  <h3>Hry <code>/api/games</code></h3>
+<details class="ep" id="get-Games0">
+  <summary><span class="m m-GET">GET</span><code class="path">/api/games</code><span class="sum">Seznam her s filtrací</span><span class="tags"><a class="tag" href="#US1">US1</a></span></summary>
+  <div class="ep-body">
+    <h4>Parametry v URL (nepovinné)</h4><table><tr><th>Parametr</th><th>Význam</th></tr><tr><td><code>categoryId</code></td><td>filtr podle id kategorie (např. <code>2</code>)</td></tr><tr><td><code>available</code></td><td>filtr dostupnosti (<code>true</code> / <code>false</code>)</td></tr></table>
+    <p class="hint">Příklad: <code>GET /api/games?categoryId=2&amp;available=true</code></p>
+    <h4>Odpovědi</h4>
+    <div class="res"><span class="code c2">200</span><span>Seznam her</span></div><pre>[
+  {
+    "id": 10,
+    "title": "Cyberpunk 2077",
+    "minAge": 18,
+    "totalCopies": 3,
+    "availableCopies": 2,
+    "categoryId": 2
+  }
+]</pre>
+    <div class="res"><span class="code c4">400</span><span>Neplatný formát filtrovacích parametrů (např. nečíselné <code>categoryId</code>)</span></div>
+  </div>
+</details>
+
+<details class="ep" id="get-GamesDetail">
+  <summary><span class="m m-GET">GET</span><code class="path">/api/games/{id}</code><span class="sum">Detail konkrétní hry</span><span class="tags"><a class="tag" href="#US1">US1</a></span></summary>
+  <div class="ep-body">
+    <h4>Odpovědi</h4>
+    <div class="res"><span class="code c2">200</span><span>Detail hry včetně počtu dostupných kusů</span></div><pre>{
+  "id": 10,
+  "title": "Cyberpunk 2077",
+  "minAge": 18,
+  "totalCopies": 3,
+  "availableCopies": 2,
+  "categoryId": 2
+}</pre>
+    <div class="res"><span class="code c4">404</span><span>Hra s daným ID neexistuje</span></div>
+  </div>
+</details>
+
+<details class="ep" id="post-Games1">
+  <summary><span class="m m-POST">POST</span><code class="path">/api/games</code><span class="sum">Přidat novou hru</span></summary>
+  <div class="ep-body">
+    <h4>Tělo požadavku (JSON)</h4><pre>{
+  "title": "Witcher 3",
+  "minAge": 18,
+  "totalCopies": 5,
+  "categoryId": 2
+}</pre>
+    <h4>Odpovědi</h4>
+    <div class="res"><span class="code c2">201</span><span>Hra vytvořena</span></div><pre>{
+  "id": 11,
+  "title": "Witcher 3",
+  "minAge": 18,
+  "totalCopies": 5,
+  "availableCopies": 5,
+  "categoryId": 2
+}</pre>
+    <div class="res"><span class="code c4">400</span><span>Neplatná vstupní data (chybějící název, <code>totalCopies &lt; 1</code>, neexistující <code>categoryId</code>)</span></div>
+  </div>
+</details>
+
+<details class="ep" id="put-Games2">
+  <summary><span class="m m-PUT">PUT</span><code class="path">/api/games/{id}</code><span class="sum">Upravit údaje existující hry</span></summary>
+  <div class="ep-body">
+    <h4>Tělo požadavku (JSON)</h4><pre>{
+  "title": "The Witcher 3: Wild Hunt",
+  "minAge": 18,
+  "totalCopies": 6,
+  "categoryId": 2
+}</pre>
+    <h4>Odpovědi</h4>
+    <div class="res"><span class="code c2">200</span><span>Hra úspěšně upravena</span></div><pre>{
+  "id": 11,
+  "title": "The Witcher 3: Wild Hunt",
+  "minAge": 18,
+  "totalCopies": 6,
+  "availableCopies": 6,
+  "categoryId": 2
+}</pre>
+    <div class="res"><span class="code c4">400</span><span>Neplatná data (např. <code>totalCopies</code> nižší než počet aktuálně vypůjčených kusů nebo neexistující <code>categoryId</code>)</span></div>
+    <div class="res"><span class="code c4">404</span><span>Hra s daným ID neexistuje</span></div>
+  </div>
+</details>
+
+<details class="ep" id="delete-Games3">
+  <summary><span class="m m-DELETE">DELETE</span><code class="path">/api/games/{id}</code><span class="sum">Odstranit hru z nabídky</span></summary>
+  <div class="ep-body">
+    <h4>Odpovědi</h4>
+    <div class="res"><span class="code c2">204</span><span>Hra úspěšně smazána (bez obsahu)</span></div>
+    <div class="res"><span class="code c4">400</span><span>Hru nelze smazat, protože má aktivní (nevrácené) výpůjčky</span></div>
+    <div class="res"><span class="code c4">404</span><span>Hra s daným ID neexistuje</span></div>
+  </div>
+</details>
+
+  <h3>Členové <code>/api/members</code></h3>
+<details class="ep" id="get-Members0">
+  <summary><span class="m m-GET">GET</span><code class="path">/api/members</code><span class="sum">Seznam všech členů</span><span class="tags"><a class="tag" href="#US2">US2</a></span></summary>
+  <div class="ep-body">
+    <h4>Odpovědi</h4>
+    <div class="res"><span class="code c2">200</span><span>Seznam členů</span></div><pre>[
+  {
+    "id": 5,
+    "name": "Jan Novák",
+    "email": "jan.novak@example.cz"
+  }
+]</pre>
+  </div>
+</details>
+
+<details class="ep" id="get-Members1">
+  <summary><span class="m m-GET">GET</span><code class="path">/api/members/{id}</code><span class="sum">Detail člena podle ID</span><span class="tags"><a class="tag" href="#US2">US2</a></span></summary>
+  <div class="ep-body">
+    <h4>Odpovědi</h4>
+    <div class="res"><span class="code c2">200</span><span>Detail člena včetně přehledu aktivních výpůjček</span></div><pre>{
+  "id": 5,
+  "name": "Jan Novák",
+  "email": "jan.novak@example.cz",
+  "activeLoansCount": 1
+}</pre>
+    <div class="res"><span class="code c4">404</span><span>Člen s daným ID neexistuje</span></div>
+  </div>
+</details>
+
+<details class="ep" id="post-Members2">
+  <summary><span class="m m-POST">POST</span><code class="path">/api/members</code><span class="sum">Přidat nového člena</span><span class="tags"><a class="tag" href="#US2">US2</a></span></summary>
+  <div class="ep-body">
+    <h4>Tělo požadavku (JSON)</h4><pre>{
+  "name": "Petra Svobodová",
+  "email": "petra.svobodova@example.cz"
+}</pre>
+    <h4>Odpovědi</h4>
+    <div class="res"><span class="code c2">201</span><span>Člen úspěšně registrován</span></div><pre>{
+  "id": 6,
+  "name": "Petra Svobodová",
+  "email": "petra.svobodova@example.cz"
+}</pre>
+    <div class="res"><span class="code c4">400</span><span>Chybějící jméno, neplatný formát e-mailu nebo e-mail je již registrován</span></div>
+  </div>
+</details>
+
+<details class="ep" id="put-Members3">
+  <summary><span class="m m-PUT">PUT</span><code class="path">/api/members/{id}</code><span class="sum">Upravit údaje člena</span><span class="tags"><a class="tag" href="#US2">US2</a></span></summary>
+  <div class="ep-body">
+    <h4>Tělo požadavku (JSON)</h4><pre>{
+  "name": "Petra Nováková",
+  "email": "petra.novakova@example.cz"
+}</pre>
+    <h4>Odpovědi</h4>
+    <div class="res"><span class="code c2">200</span><span>Údaje člena upraveny</span></div><pre>{
+  "id": 6,
+  "name": "Petra Nováková",
+  "email": "petra.novakova@example.cz"
+}</pre>
+    <div class="res"><span class="code c4">400</span><span>Neplatná vstupní data nebo duplicitní e-mail</span></div>
+    <div class="res"><span class="code c4">404</span><span>Člen s daným ID neexistuje</span></div>
+  </div>
+</details>
+
+  <h3>Výpůjčky <code>/api/loans</code></h3>
+<details class="ep" id="get-Loans0">
+  <summary><span class="m m-GET">GET</span><code class="path">/api/loans</code><span class="sum">Seznam výpůjček (vč. filtrů)</span><span class="tags"><a class="tag" href="#US4">US4</a></span></summary>
+  <div class="ep-body">
+    <h4>Parametry v URL (nepovinné)</h4><table><tr><th>Parametr</th><th>Význam</th></tr><tr><td><code>overdue</code></td><td>filtr pouze výpůjček po termínu (<code>true</code>)</td></tr></table>
+    <p class="hint">Příklad: <code>GET /api/loans?overdue=true</code></p>
+    <h4>Odpovědi</h4>
+    <div class="res"><span class="code c2">200</span><span>Seznam výpůjček</span></div><pre>[
+  {
+    "id": 50,
+    "gameId": 10,
+    "gameTitle": "Cyberpunk 2077",
+    "memberId": 5,
+    "memberName": "Jan Novák",
+    "loanDate": "2026-10-01T10:00:00",
+    "dueDate": "2026-10-15T10:00:00",
+    "isOverdue": true,
+    "currentFine": 210
+  }
+]</pre>
+    <div class="res"><span class="code c4">400</span><span>Neplatná hodnota parametru <code>overdue</code> (očekává se <code>true</code> / <code>false</code>)</span></div>
+  </div>
+</details>
+
+<details class="ep" id="post-Loans1">
+  <summary><span class="m m-POST">POST</span><code class="path">/api/loans</code><span class="sum">Vytvořit novou výpůjčku</span><span class="tags"><a class="tag" href="#US3">US3</a><a class="tag" href="#P1">P1</a><a class="tag" href="#P2">P2</a><a class="tag" href="#P3">P3</a><a class="tag" href="#P4">P4</a></span></summary>
+  <div class="ep-body">
+    <h4>Tělo požadavku (JSON)</h4><pre>{
+  "gameId": 10,
+  "memberId": 5
+}</pre>
+    <h4>Odpovědi</h4>
+    <div class="res"><span class="code c2">201</span><span>Výpůjčka úspěšně vytvořena (termín vrácení <code>dueDate</code> nastaven automaticky na +14 dní dle P3)</span></div><pre>{
+  "id": 51,
+  "gameId": 10,
+  "memberId": 5,
+  "loanDate": "2026-11-05T13:00:00",
+  "dueDate": "2026-11-19T13:00:00"
+}</pre>
+    <div class="res"><span class="code c4">400</span><span>Člen má již 3 výpůjčky (P1), má výpůjčku po termínu (P4) nebo jsou zadaná neplatná data</span></div>
+    <div class="res"><span class="code c4">404</span><span>Zadaná hra (<code>gameId</code>) nebo člen (<code>memberId</code>) neexistuje</span></div>
+    <div class="res"><span class="code c4">409</span><span>Všechny kusy hry jsou aktuálně půjčené (P2)</span></div>
+  </div>
+</details>
+
+<details class="ep" id="post-Loans2">
+  <summary><span class="m m-POST">POST</span><code class="path">/api/loans/{id}/return</code><span class="sum">Vrátit hru &amp; výpočet pokuty</span><span class="tags"><a class="tag" href="#US5">US5</a><a class="tag" href="#P5">P5</a></span></summary>
+  <div class="ep-body">
+    <h4>Odpovědi</h4>
+    <div class="res"><span class="code c2">200</span><span>Hra byla včas nebo se zpožděním vrácena</span></div><pre>{
+  "loanId": 50,
+  "returnedAt": "2026-11-05T13:00:00",
+  "daysOverdue": 21,
+  "fineAmount": 210,
+  "message": "Hra byla úspěšně vrácena. Vznikla pokuta za zpoždění."
+}</pre>
+    <div class="res"><span class="code c4">400</span><span>Neplatný formát ID výpůjčky v cestě</span></div>
+    <div class="res"><span class="code c4">404</span><span>Výpůjčka s daným ID neexistuje</span></div>
+    <div class="res"><span class="code c4">409</span><span>Konflikt stavu – tato hra již byla dříve vrácena (<code>returnDate</code> je vyplněno)</span></div>
+  </div>
+</details>
+</section>
+
+<section id="programovani">
+  <h2>Jak z toho budeme programovat</h2>
+  <div class="tbl"><table><tr><th>V dokumentaci</th><th>V kódu</th><th>Vrstva / složka</th></tr>
+  <tr><td>Entita <code>Category</code>, <code>Game</code>, <code>Loan</code>, <code>Member</code></td><td>Třídy <code>Category</code>, <code>Game</code>, <code>Loan</code>, <code>Member</code></td><td><code>Entities</code></td></tr>
+  <tr><td>Vazby z ER diagramu</td><td>Navigační vlastnosti (např. <code>CategoryId</code> v <code>Game</code>, <code>DueDate</code> v <code>Loan</code>)</td><td><code>Entities</code></td></tr>
+  <tr><td>Business pravidla (P1 až P5)</td><td>Podmínky a výpočty v servisní vrstvě</td><td><code>Services</code> (např. <code>LoanService</code>)</td></tr>
+  <tr><td>Filtrace <code>GET /api/games?available=true</code></td><td>LINQ dotazy nad kolekcemi / databází</td><td><code>Repositories</code> / <code>Services</code></td></tr>
+  <tr><td>CRUD a akce (hry, členové, kategorie, výpůjčky)</td><td>Metody v <code>GamesController</code>, <code>MembersController</code>, <code>CategoriesController</code>, <code>LoansController</code></td><td><code>Controllers</code></td></tr>
+  </table></div>
+</section>
+</div>
+<script>
+document.getElementById('openAll').addEventListener('click',()=>document.querySelectorAll('.ep').forEach(d=>d.open=true));
+document.getElementById('closeAll').addEventListener('click',()=>document.querySelectorAll('.ep').forEach(d=>d.open=false));
+</script></body></html>

@@ -1,15 +1,63 @@
 @PujcovnaVideoherApi_HostAddress = https://localhost:7085
 
-GET {{PujcovnaVideoherApi_HostAddress}}/weatherforecast/
+### GET - seznam všech her
+GET {{PujcovnaVideoherApi_HostAddress}}/api/games
 Accept: application/json
 
-###
+### GET - existující hra
+GET {{PujcovnaVideoherApi_HostAddress}}/api/games/10
+Accept: application/json
 
-GET {{PujcovnaVideoherApi_HostAddress}}/api/authors
+### GET - neexistující hra
+GET {{PujcovnaVideoherApi_HostAddress}}/api/games/999
+Accept: application/json
 
-###
+### POST - platná nová hra -> 201
+POST {{PujcovnaVideoherApi_HostAddress}}/api/games
+Content-Type: application/json
 
-@id=2
-GET {{PujcovnaVideoherApi_HostAddress}}/api/authors/{{id}}
+{
+  "title": "Baldur's Gate 3",
+  "minAge": 18,
+  "totalCopies": 2,
+  "categoryId": 2
+}
 
-###
+### POST - neplatná hra -> 400
+POST {{PujcovnaVideoherApi_HostAddress}}/api/games
+Content-Type: application/json
+
+{
+  "title": "",
+  "minAge": 18,
+  "totalCopies": 0,
+  "categoryId": 0
+}
+
+### PUT - existující hra -> 200
+PUT {{PujcovnaVideoherApi_HostAddress}}/api/games/11
+Content-Type: application/json
+
+{
+  "title": "The Witcher 3: Wild Hunt",
+  "minAge": 18,
+  "totalCopies": 6,
+  "categoryId": 2
+}
+
+### PUT - neexistující hra -> 404
+PUT {{PujcovnaVideoherApi_HostAddress}}/api/games/999
+Content-Type: application/json
+
+{
+  "title": "Neexistující hra",
+  "minAge": 18,
+  "totalCopies": 1,
+  "categoryId": 2
+}
+
+### DELETE - existující hra -> 204
+DELETE {{PujcovnaVideoherApi_HostAddress}}/api/games/12
+
+### DELETE - neexistující hra -> 404
+DELETE {{PujcovnaVideoherApi_HostAddress}}/api/games/999

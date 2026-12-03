@@ -361,3 +361,8 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+/PujcovnaVideoherApi/Controllers/AuthorsController.cs
+/PujcovnaVideoherApi/Entities/Author.cs
+/PujcovnaVideoherApi/Repositories/IAuthorRepository.cs
+/PujcovnaVideoherApi/Repositories/InMemoryAuthorRepository.cs
+/PujcovnaVideoherApi/Services/AuthorService.cs
