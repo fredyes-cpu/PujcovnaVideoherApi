@@ -3,35 +3,29 @@ using PujcovnaVideoherApi.Repositories;
 
 namespace PujcovnaVideoherApi.Services
 {
-    public class AuthorService
+    public class GameService
     {
+        private readonly IGameRepository _repository;
 
-        private readonly IAuthorRepository _repository;
-
-        public AuthorService(IAuthorRepository repository)
+        public GameService(IGameRepository repository)
         {
             _repository = repository;
-
-            Console.WriteLine("Vytvořen AuthorService");
-            
+            Console.WriteLine("Vytvořen GameService");
         }
 
-        public async Task<List<Author>> GetAllAsync()
+        public async Task<List<Game>> GetAllAsync()
         {
             return await _repository.GetAllAsync();
-
         }
 
-        public async Task<Author?> GetByIdAsync(int id)
+        public async Task<Game?> GetByIdAsync(int id)
         {
             if (id <= 0)
             {
                 return null;
             }
+
             return await _repository.GetByIdAsync(id);
         }
     }
-
-
-   
 }
